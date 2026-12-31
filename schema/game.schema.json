@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LemonLoader mod index: game",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["name", "packages", "sources"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "name": { "type": "string", "minLength": 1, "description": "The game's name. Also used to pick the right folder in downloads made for several games." },
+    "packages": {
+      "type": "array", "minItems": 1, "uniqueItems": true,
+      "description": "Android package names of the game.",
+      "items": { "type": "string", "pattern": "^[A-Za-z0-9_]+(\\.[A-Za-z0-9_]+)+$" }
+    },
+    "sources": {
+      "type": "array", "minItems": 1,
+      "description": "Where the game's mods come from.",
+      "items": { "$ref": "#/$defs/source" }
+    },
+    "ignoreDependencies": {
+      "type": "array", "uniqueItems": true,
+      "description": "Packages that aren't mods to install, e.g. LavaGang-MelonLoader. They're hidden from the list too. No source ID or version.",
+      "items": { "type": "string" }
+    },
+    "mods": {
+      "type": "object",
+      "description": "Extra information by mod ID: \"sourceId:Author-Name\" for Thunderstore, \"sourceId:owner/repo\" for GitHub. Mods that aren't here are still listed.",
+      "propertyNames": { "$ref": "#/$defs/modId" },
+      "additionalProperties": { "$ref": "#/$defs/mod" }
+    }
+  },
+  "$defs": {
+    "modId": { "type": "string", "pattern": "^[a-z0-9-]+:.+$" },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^(?!local-)[a-z0-9-]+$", "description": "Short and permanent: installed mods are remembered by it." },
+        "type": { "enum": ["thunderstore", "github"] },
+        "name": { "type": "string", "description": "Shown instead of the community or repository." },
+        "community": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "Thunderstore: the name in thunderstore.io/c/NAME." },
+        "includeCategories": { "type": "array", "items": { "type": "string" }, "description": "Thunderstore: only list mods with one of these categories." },
+        "excludeCategories": { "type": "array", "items": { "type": "string" }, "description": "Thunderstore: don't list mods with any of these categories." },
+        "repo": { "type": "string", "pattern": "^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$", "description": "GitHub: owner/repo. The latest release is used." },
+        "asset": { "type": "string", "format": "regex", "description": "GitHub: regex for the release file to install. The first .zip or .dll without it." },
+        "prerelease": { "type": "boolean", "description": "GitHub: also use prereleases." }
+      },
+      "oneOf": [
+        { "properties": { "type": { "const": "thunderstore" }, "repo": false, "asset": false, "prerelease": false }, "required": ["community"] },
+        { "properties": { "type": { "const": "github" }, "community": false, "includeCategories": false, "excludeCategories": false }, "required": ["repo"] }
+      ]
+    },
+    "mod": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "featured": { "type": "boolean", "description": "Pin to the top of the list." },
+        "hidden": { "type": "boolean", "description": "Don't list. Mods that depend on it can still install it." },
+        "dependsOn": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/modId" }, "description": "Extra dependencies. They can be from other sources." },
+        "replacedBy": { "$ref": "#/$defs/modId", "description": "Use this mod instead, also for mods that depend on the old one." },
+        "warnings": { "type": "array", "items": { "$ref": "#/$defs/warning" } },
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "icon": { "type": "string", "pattern": "^https://" },
+        "root": { "type": "string", "description": "Folder inside the download to install from, if it has versions for several games." }
+      }
+    },
+    "warning": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text"],
+      "properties": {
+        "level": { "enum": ["info", "warning", "block"], "default": "warning", "description": "info: only shown. warning: asks before installing. block: can't be installed." },
+        "text": { "type": "string", "minLength": 1 },
+        "gameVersions": { "type": "string", "pattern": "^\\s*((>=|<=|>|<|=)?\\s*v?\\d[^\\s<>=]*\\s*)+$", "description": "Only for these game versions, e.g. \">=1.4\" or \">=1.2 <1.4\"." },
+        "platforms": { "type": "array", "minItems": 1, "items": { "enum": ["android", "quest", "phone"] }, "description": "Only on these devices. \"android\" is all of them." }
+      }
+    }
+  }
+}

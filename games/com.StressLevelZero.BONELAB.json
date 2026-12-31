@@ -1,0 +1,18 @@
+{
+  "$schema": "../schema/game.schema.json",
+  "name": "BONELAB",
+  "packages": ["com.StressLevelZero.BONELAB"],
+  "sources": [
+    { "id": "ts", "type": "thunderstore", "community": "bonelab" }
+  ],
+  "ignoreDependencies": [
+    "LavaGang-MelonLoader",
+    "ebkr-r2modman",
+    "Kesomannen-GaleModManager"
+  ],
+  "mods": {
+    "ts:bonelib-BoneLib": { "featured": true },
+    "ts:gnonme-BoneLib": { "replacedBy": "ts:bonelib-BoneLib" },
+    "ts:Lakatrazz-Fusion": { "featured": true }
+  }
+}
