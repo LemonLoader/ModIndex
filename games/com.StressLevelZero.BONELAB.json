@@ -21,7 +21,7 @@
     },
     "eos-fusion:Checkerb0ard/BONELAB-Fusion": {
       "featured": true,
-      "name": "BONELAB Fusion (Epic Games)",
+      "name": "Fusion (Epic Games)",
       "icon": "https://raw.githubusercontent.com/Checkerb0ard/BONELAB-Fusion/refs/heads/main/Staging/Thunderstore/icon.png",
       "dependsOn": ["ts:bonelib-BoneLib"]
     }
