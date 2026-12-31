@@ -3,7 +3,8 @@
   "name": "BONELAB",
   "packages": ["com.StressLevelZero.BONELAB"],
   "sources": [
-    { "id": "ts", "type": "thunderstore", "community": "bonelab" }
+    { "id": "ts", "type": "thunderstore", "community": "bonelab" },
+    { "id": "eos-fusion", "type": "github", "repo": "Checkerb0ard/BONELAB-Fusion" }
   ],
   "ignoreDependencies": [
     "LavaGang-MelonLoader",
@@ -13,6 +14,16 @@
   "mods": {
     "ts:bonelib-BoneLib": { "featured": true },
     "ts:gnonme-BoneLib": { "replacedBy": "ts:bonelib-BoneLib" },
-    "ts:Lakatrazz-Fusion": { "featured": true }
+    "ts:Lakatrazz-Fusion": {
+      "warnings": [
+        { "level": "warning", "text": "This version of Fusion requires a PC. Use the Epic Games edition for a fully standalone experience.", "platforms": ["android"] }
+      ]
+    },
+    "eos-fusion:Checkerb0ard/BONELAB-Fusion": {
+      "featured": true,
+      "name": "BONELAB Fusion (Epic Games)",
+      "icon": "https://raw.githubusercontent.com/Checkerb0ard/BONELAB-Fusion/refs/heads/main/Staging/Thunderstore/icon.png",
+      "dependsOn": ["ts:bonelib-BoneLib"]
+    }
   }
 }
