@@ -48,7 +48,17 @@ pip install -r requirements.txt
 python build.py
 ```
 
-This writes `_site`. In the installer, open a game's mod sources and set the index location to that folder.
+This writes `_site`. In the installer, open a game's mod sources, add that folder under **Mod indexes** and turn
+LemonLoader's own index off, so only your copy is used.
+
+## Running your own index
+
+The installer can use more indexes next to this one. Fork this repository, replace the files in `games`, set up Pages as
+below, and add its address (`https://you.github.io/ModIndex/`) under **Mod indexes**.
+
+- An index can add sources to a game that's already here, or warnings and dependencies to its mods.
+- Where indexes disagree, LemonLoader's wins, then the ones added first. Warnings and dependencies add up.
+- A source that several indexes have is only used once, even if its `id` differs.
 
 ## Setting up the repository
 
