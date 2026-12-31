@@ -3,7 +3,7 @@
   "title": "LemonLoader mod index: game",
   "type": "object",
   "additionalProperties": false,
-  "required": ["name", "packages", "sources"],
+  "required": ["name", "packages"],
   "properties": {
     "$schema": { "type": "string" },
     "name": { "type": "string", "minLength": 1, "description": "The game's name. Also used to pick the right folder in downloads made for several games." },
@@ -16,6 +16,15 @@
       "type": "array", "minItems": 1,
       "description": "Where the game's mods come from.",
       "items": { "$ref": "#/$defs/source" }
+    },
+    "lemonVersion": {
+      "type": "string", "pattern": "^(nightly(:(#[0-9]+|[^\\s:#]+))?|(?!nightly)[^\\s:#]+)$",
+      "description": "The LemonLoader version to patch in: a release tag such as \"0.6.5.1\", \"nightly\" for the latest nightly, \"nightly:BRANCH\" for the latest one of a branch, or \"nightly:#12\" or \"nightly:COMMIT\" for the one of an Actions run or commit. The latest release without it."
+    },
+    "plugins": {
+      "type": "array",
+      "description": "Installer plugins (custom patches) to recommend when patching the game. Users choose whether to add them.",
+      "items": { "$ref": "#/$defs/plugin" }
     },
     "ignoreDependencies": {
       "type": "array", "uniqueItems": true,
@@ -50,6 +59,18 @@
         { "properties": { "type": { "const": "thunderstore" }, "repo": false, "asset": false, "prerelease": false }, "required": ["community"] },
         { "properties": { "type": { "const": "github" }, "community": false, "includeCategories": false, "excludeCategories": false }, "required": ["repo"] }
       ]
+    },
+    "plugin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["repo"],
+      "properties": {
+        "repo": { "type": "string", "pattern": "^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$", "description": "GitHub: owner/repo. The latest release is used." },
+        "name": { "type": "string", "minLength": 1, "description": "Shown instead of the repository's name." },
+        "description": { "type": "string", "minLength": 1, "description": "What it changes in the game." },
+        "asset": { "type": "string", "format": "regex", "description": "Regex for the release's .dll. The first .dll without it." },
+        "prerelease": { "type": "boolean", "description": "Also use prereleases." }
+      }
     },
     "mod": {
       "type": "object",

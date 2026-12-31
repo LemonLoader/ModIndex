@@ -59,6 +59,7 @@ def load_games():
         if problems:
             continue
 
+        game.setdefault("sources", [])
         for package in game["packages"]:
             if package in owners:
                 errors.append(f"{path.name}: {package} is already in {owners[package]}")
@@ -66,6 +67,9 @@ def load_games():
         ids = [s["id"] for s in game["sources"]]
         for source in {i for i in ids if ids.count(i) > 1}:
             errors.append(f'{path.name}: two sources have the ID "{source}"')
+        repos = [p["repo"].lower() for p in game.get("plugins", [])]
+        for repo in {r for r in repos if repos.count(r) > 1}:
+            errors.append(f'{path.name}: the plugin "{repo}" is there twice')
         for mod in referenced(game):
             if mod.split(":", 1)[0] not in ids:
                 errors.append(f'{path.name}: "{mod}" is from a source that isn\'t listed')
@@ -145,6 +149,45 @@ def github(source):
 SOURCES = {"thunderstore": thunderstore, "github": github}
 
 
+# The installer looks these two up itself when it needs them, so they're only checked here.
+
+def check_plugin(plugin):
+    file = github({"asset": r"\.dll$", **plugin})[0]["fileName"]
+    if not file.lower().endswith(".dll"):
+        raise ValueError(f"{file} isn't a .dll")
+
+
+def is_nightly(artifact):
+    run = artifact.get("workflow_run")
+    return bool(run and artifact["name"].startswith("melon_data") and not artifact["expired"]
+                and run["head_repository_id"] == run["repository_id"])
+
+
+def check_lemon_version(version):
+    api = "https://api.github.com/repos/LemonLoader/MelonLoader"
+    if version != "nightly" and not version.startswith("nightly:"):
+        release = fetch(f"{api}/releases/tags/{urllib.parse.quote(version, safe='')}")
+        if not any(a["name"].startswith(("lemon_data", "melon_data")) for a in release["assets"]):
+            raise ValueError("the release has no lemon_data or melon_data file")
+        return
+    branch = version.partition(":")[2]
+    if branch.startswith("#") or re.fullmatch("[0-9a-fA-F]{7,40}", branch):
+        for page in range(1, 6):
+            runs = fetch(f"{api}/actions/runs?per_page=100&page={page}")["workflow_runs"]
+            for run in runs:
+                if branch in (f"#{run['run_number']}", f"#{run['id']}") or run["head_sha"].startswith(branch.lower()):
+                    artifacts = fetch(f"{api}/actions/runs/{run['id']}/artifacts?per_page=100")["artifacts"]
+                    if any(is_nightly(a) for a in artifacts):
+                        return
+            if len(runs) < 100:
+                break
+        raise ValueError("that nightly doesn't exist, failed to build or has expired")
+    for artifact in fetch(f"{api}/actions/artifacts?per_page=100")["artifacts"]:
+        if is_nightly(artifact) and branch in ("", artifact["workflow_run"]["head_branch"]):
+            return
+    raise ValueError("there are no nightly builds for it right now")
+
+
 def published(name):
     """The current live version of a game file, so a source that is down keeps its last known mods."""
     base = os.environ.get("PUBLISHED_URL")
@@ -159,6 +202,15 @@ def published(name):
 def build(games):
     contents = {}  # the same source can be in several games
     for name, game in games.items():
+        checks = [(f'plugin "{p["repo"]}"', check_plugin, p) for p in game.get("plugins", [])]
+        if "lemonVersion" in game:
+            checks.append((f'lemonVersion "{game["lemonVersion"]}"', check_lemon_version, game["lemonVersion"]))
+        for what, check, value in checks:
+            try:
+                check(value)
+            except (OSError, ValueError, KeyError) as e:
+                warnings.append(f"{name}: {what} failed: {e}")
+
         previous = None
         cache = game["cache"] = {}
         for source in game["sources"]:

@@ -17,6 +17,10 @@ Edit the game's file and open a pull request. VS Code completes and checks the f
     { "id": "ts", "type": "thunderstore", "community": "some-game", "excludeCategories": ["PC Only"] },
     { "id": "coolmod", "type": "github", "repo": "someone/CoolMod", "asset": "Android.*\\.zip$" }
   ],
+  "lemonVersion": "nightly",
+  "plugins": [
+    { "repo": "someone/SomeGamePatch", "name": "Controller fix", "description": "Makes controllers work in menus." }
+  ],
   "ignoreDependencies": ["LavaGang-MelonLoader"],
   "mods": {
     "coolmod:someone/CoolMod": {
@@ -35,6 +39,16 @@ Edit the game's file and open a pull request. VS Code completes and checks the f
   source's `id` later: installed mods are remembered by it.
 - **`mods`** is only for extras. Everything in a source is listed without it.
 - **Versions** are always the latest, including for dependencies.
+- **`lemonVersion`** is the LemonLoader version the installer patches in by default: a release tag (`"0.6.5.1"`),
+  `"nightly"` for the latest nightly, or `"nightly:some-branch"` for the latest one of a branch. Leave it out for the
+  latest release. Users can still pick another version.
+- **One specific nightly** is `"nightly:#12"` (the number of its Actions run) or `"nightly:ad14b70"` (its commit, at least
+  7 characters). GitHub deletes nightlies after 90 days, and patching fails after that until this is changed. The build
+  warns about it.
+- **`plugins`** are GitHub repositories with an installer plugin (a custom patch) as a `.dll` in their latest release.
+  They're recommended under Advanced options in the Patcher tab, and only downloaded when the user adds them. They run code
+  inside the installer, so only list ones you trust. `asset` picks the file if a release has several.
+- **`sources`** can be left out if a game only needs one of these two.
 - **`replacedBy`** is for mods that moved: anything depending on the old one gets the new one.
 - **`warnings`** have a `level`: `info` is only shown, `warning` (the default) asks before installing, `block` prevents it.
 - **`root`** picks the folder to install from when a download has versions for several games and the installer can't tell.
@@ -58,6 +72,7 @@ below, and add its address (`https://you.github.io/ModIndex/`) under **Mod index
 
 - An index can add sources to a game that's already here, or warnings and dependencies to its mods.
 - Where indexes disagree, LemonLoader's wins, then the ones added first. Warnings and dependencies add up.
+- `lemonVersion` comes from the first index that sets one. `plugins` from all of them are offered.
 - A source that several indexes have is only used once, even if its `id` differs.
 
 ## Setting up the repository
