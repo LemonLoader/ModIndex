@@ -21,6 +21,11 @@
       "type": "string", "pattern": "^(nightly(:(#[0-9]+|[^\\s:#]+))?|(?!nightly)[^\\s:#]+)$",
       "description": "The LemonLoader version to patch in: a release tag such as \"0.6.5.1\", \"nightly\" for the latest nightly, \"nightly:BRANCH\" for the latest one of a branch, or \"nightly:#12\" or \"nightly:COMMIT\" for the one of an Actions run or commit. The latest release without it."
     },
+    "patchWarnings": {
+      "type": "array", "minItems": 1, "uniqueItems": true,
+      "description": "Shown when the game is selected for patching. For warnings about a mod, use the mod's \"warnings\".",
+      "items": { "type": "string", "pattern": "\\S" }
+    },
     "plugins": {
       "type": "array",
       "description": "Installer plugins (custom patches) to recommend when patching the game. Users choose whether to add them.",

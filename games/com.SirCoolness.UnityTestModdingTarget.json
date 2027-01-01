@@ -1,0 +1,8 @@
+{
+  "$schema": "../schema/game.schema.json",
+  "name": "Unity Test Modding Target",
+  "packages": ["com.SirCoolness.UnityTestModdingTarget"],
+  "patchWarnings": [
+    "This is a test warning!\nThis should only appear on SirCoolness' Unity Test Modding Target."
+  ]
+}
